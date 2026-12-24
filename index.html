@@ -31,7 +31,8 @@ button{cursor:pointer}
 
 <style>
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(10,15,28,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-block:12px 10px}
+header{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:4px}
+.daybar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(10,15,28,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding-block:6px}
 .brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
 h1{font-weight:300;font-size:22px;letter-spacing:.2px;margin:0}
 h1 b{font-weight:600}
@@ -41,10 +42,10 @@ h1 b{font-weight:600}
 .wk{flex:1;text-align:center}
 .wk b{display:block;font-weight:500;font-size:17px}
 .wk small{color:var(--mute);font-size:13px}
-.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
-.days button{border:0;background:none;border-radius:14px;min-height:56px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mute)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.days button{border:0;background:none;border-radius:14px;min-height:50px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mute)}
 .days button b{font-weight:600;font-size:14px}
-.days button i{font-style:normal;font-size:11px}
+.days button i{font-style:normal;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .days button[aria-pressed=true]{background:var(--card2);color:var(--ink)}
 .days .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.12)}
 .days .dot.part{background:var(--acc)}.days .dot.done{background:var(--hit)}.days .dot.rest{background:transparent}
@@ -58,9 +59,9 @@ h1 b{font-weight:600}
       <div class="wk"><b id="wkLabel">Week 1 of 12</b><small id="phLabel">Phase 1.1</small></div>
       <button id="nextW" aria-label="Next week">›</button>
     </div>
-    <div class="days" id="days"></div>
   </div>
 </div></header>
+<div class="daybar" id="dayBar"><div class="wrap"><div class="days" id="days"></div></div></div>
 
 <style>
 .hero{display:flex;align-items:center;gap:20px;padding-block:22px 8px}
@@ -424,7 +425,7 @@ function strength(){
 }
 
 /* ---------- train view ---------- */
-function short(t){return t.replace('Lower Body','Lower').replace('Upper Body','Upper').replace(' Emphasis','').replace('Strength','Str').replace('Hypertrophy','Hyp')}
+function short(t){return /Push/.test(t)?'Push':/Pull/.test(t)?'Pull':/Lower/.test(t)?'Lower':/Upper/.test(t)?'Upper':t.split(' ')[0]}
 function renderDays(){
   $('days').innerHTML=ORDER.map(d=>{
     const dd=dayData(view.w,d);const doc=logs[sid(view.w,d)];
@@ -587,7 +588,7 @@ function renderStrength(){
 
 function render(){
   if(!P)return;
-  $('trainNav').hidden=view.tab!=='train';
+  $('trainNav').hidden=view.tab!=='train';$('dayBar').hidden=view.tab!=='train';
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===view.tab)));
   if(view.tab==='train')renderTrain();else if(view.tab==='streak')renderStreak();else renderStrength();
 }
